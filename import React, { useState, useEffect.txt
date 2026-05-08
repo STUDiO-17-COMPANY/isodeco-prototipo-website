@@ -1,0 +1,768 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  ArrowRight, 
+  ChevronRight, 
+  Ruler, 
+  Package, 
+  ShieldCheck, 
+  Wrench, 
+  FileText, 
+  ShoppingBag, 
+  Camera,
+  Users,
+  Building,
+  CheckCircle2,
+  Menu,
+  X,
+  ShoppingCart,
+  Calculator,
+  Truck
+} from 'lucide-react';
+
+// --- Utility Hooks ---
+const useScrollReveal = (options = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }) => {
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.unobserve(entry.target);
+      }
+    }, options);
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [options]);
+
+  return [ref, isVisible];
+};
+
+// --- Reusable Components ---
+const FadeIn = ({ children, delay = 0, className = "", direction = "up" }) => {
+  const [ref, isVisible] = useScrollReveal();
+  
+  const getTransform = () => {
+    if (isVisible) return "translate-y-0 translate-x-0";
+    switch (direction) {
+      case "up": return "translate-y-8";
+      case "left": return "translate-x-8";
+      case "right": return "-translate-x-8";
+      default: return "translate-y-8";
+    }
+  };
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-[opacity,transform] duration-1000 ease-out transform-gpu ${className} ${isVisible ? "opacity-100" : "opacity-0"} ${getTransform()}`}
+      style={{ transitionDelay: `${delay}ms`, willChange: 'opacity, transform' }}
+    >
+      {children}
+    </div>
+  );
+};
+
+const Button = ({ children, variant = 'primary', className = "" }) => {
+  const baseStyle = "inline-flex items-center justify-center font-medium tracking-wide transition-all duration-300 px-6 py-3 rounded-sm";
+  const variants = {
+    primary: "bg-white text-stone-900 hover:bg-stone-200",
+    primaryDark: "bg-stone-900 text-white hover:bg-stone-800",
+    secondary: "bg-stone-800 text-white hover:bg-stone-700 border border-stone-700",
+    outline: "border border-white text-white hover:bg-white hover:text-stone-900",
+    outlineDark: "border border-stone-300 text-stone-900 hover:bg-stone-50 hover:border-stone-900"
+  };
+
+  return (
+    <button className={`${baseStyle} ${variants[variant]} ${className}`}>
+      {children}
+    </button>
+  );
+};
+
+// --- Sections ---
+
+const Navbar = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${scrolled ? 'bg-stone-900/95 backdrop-blur-md border-b border-stone-800 py-4 shadow-sm' : 'bg-transparent py-6'} text-white`}>
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 bg-white rounded-sm flex items-center justify-center">
+            <div className="w-3 h-3 bg-stone-900 rounded-sm" />
+          </div>
+          <span className="text-xl font-bold tracking-widest uppercase">ISODECO</span>
+        </div>
+        
+        <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium text-stone-300">
+          <a href="#categories" className="hover:text-white transition-colors">Produtos</a>
+          <a href="#espacos" className="hover:text-white transition-colors">Compre por Espaço</a>
+          <a href="#transformation" className="hover:text-white transition-colors">Inspiração</a>
+          <a href="#professionals" className="hover:text-white transition-colors">Profissionais</a>
+          <a href="#contactos" className="hover:text-white transition-colors">Contactos</a>
+        </div>
+
+        <div className="hidden lg:flex items-center gap-4">
+          <a href="#" className="text-sm font-medium text-stone-300 hover:text-white transition-colors">Para Empresas</a>
+          <div className="w-px h-4 bg-stone-700"></div>
+          <a href="#" className="text-stone-300 hover:text-white transition-colors"><ShoppingCart size={20} /></a>
+          <Button variant="primary" className="py-2.5 px-5 text-sm ml-2">Pedir Orçamento</Button>
+        </div>
+
+        <div className="flex items-center gap-4 lg:hidden">
+          <a href="#" className="text-white"><ShoppingCart size={20} /></a>
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Menu">
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <div className={`lg:hidden absolute top-full left-0 w-full bg-stone-900 border-b border-stone-800 p-6 flex flex-col gap-4 transition-all duration-300 transform origin-top ${mobileMenuOpen ? 'opacity-100 scale-y-100 pointer-events-auto' : 'opacity-0 scale-y-0 pointer-events-none'}`}>
+        <a href="#categories" className="text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>Produtos</a>
+        <a href="#espacos" className="text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>Compre por Espaço</a>
+        <a href="#transformation" className="text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>Inspiração</a>
+        <a href="#professionals" className="text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>Profissionais</a>
+        <hr className="border-stone-800 my-2" />
+        <a href="#" className="text-lg font-medium">Para Empresas</a>
+        <Button variant="primary" className="w-full mt-2">Pedir Orçamento</Button>
+      </div>
+    </nav>
+  );
+};
+
+const Hero = () => {
+  return (
+    <section className="relative min-h-[90vh] flex items-center pt-24 pb-16 bg-stone-900 overflow-hidden">
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <img 
+          src="https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179601/ChatGPT_Image_7_05_2026_21_46_27_nzkc7h.png" 
+          alt="Sala renovada com painéis ISODECO" 
+          className="w-full h-full object-cover opacity-40 mix-blend-overlay"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-stone-900 via-stone-900/90 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-900 via-transparent to-transparent opacity-90" />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
+        <FadeIn className="max-w-3xl">
+          <div className="flex flex-wrap gap-3 mb-6">
+            <span className="inline-flex items-center px-3 py-1 bg-stone-800/80 text-stone-200 text-xs font-semibold tracking-wider uppercase rounded-sm border border-stone-700 backdrop-blur-sm">
+              <CheckCircle2 size={12} className="mr-2 text-[#D17A51]" /> Compre Online
+            </span>
+            <span className="inline-flex items-center px-3 py-1 bg-stone-800/80 text-stone-200 text-xs font-semibold tracking-wider uppercase rounded-sm border border-stone-700 backdrop-blur-sm">
+              <Package size={12} className="mr-2 text-[#D17A51]" /> Amostras Disponíveis
+            </span>
+            <span className="inline-flex items-center px-3 py-1 bg-stone-800/80 text-stone-200 text-xs font-semibold tracking-wider uppercase rounded-sm border border-stone-700 backdrop-blur-sm">
+              <Building size={12} className="mr-2 text-[#D17A51]" /> Apoio B2B
+            </span>
+          </div>
+
+          <h1 className="text-4xl md:text-6xl lg:text-[4rem] font-bold text-white leading-[1.1] mb-6">
+            Revestimentos e pavimentos para transformar qualquer divisão.
+          </h1>
+          <p className="text-lg md:text-xl text-stone-300 mb-10 max-w-2xl leading-relaxed font-light">
+            Soluções práticas desenhadas para um impacto visual imediato. Desde painéis ripados a pavimentos SPC, simplificamos a renovação para clientes particulares e profissionais.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button variant="primary" className="py-4 shadow-lg shadow-white/5">
+              Explorar Produtos <ArrowRight size={18} className="ml-2" />
+            </Button>
+            <Button variant="outline" className="py-4">
+              Pedir Orçamento
+            </Button>
+          </div>
+
+          <div className="mt-16 pt-8 pb-8 border-t border-stone-800 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div>
+              <p className="text-white font-bold text-base md:text-lg mb-1">Compra online e apoio à medida</p>
+              <p className="text-stone-400 text-sm">Compre facilmente ou fale com os nossos especialistas.</p>
+            </div>
+            <div>
+              <p className="text-white font-bold text-base md:text-lg mb-1">Para casa e profissionais</p>
+              <p className="text-stone-400 text-sm">Preços de revenda, fichas técnicas e condições B2B.</p>
+            </div>
+            <div>
+              <p className="text-white font-bold text-base md:text-lg mb-1">Renovação rápida</p>
+              <p className="text-stone-400 text-sm">Materiais concebidos para instalações limpas e rápidas.</p>
+            </div>
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+};
+
+const Categories = () => {
+  const categories = [
+    { title: "Painéis Ripados", img: "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179103/akoestische-panelen-donker-gerookt-bruin_qyy34h.jpg" },
+    { title: "Revestimentos de Parede", img: "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179164/4-1_pop1i8.jpg" },
+    { title: "Pavimentos SPC / Laminados", img: "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179223/03-3_di4ekp.jpg" },
+    { title: "Azulejos Autocolantes", img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80" },
+    { title: "Efeito Mármore PVC", img: "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179264/Marmer-Plaat-Wit-Bianco-Carrara_itkdrp.jpg" },
+    { title: "Pedra Natural", img: "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179164/4-1_pop1i8.jpg" },
+    { title: "Tijolo Decorativo 3D", img: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80" },
+    { title: "Painéis de Madeira", img: "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778179223/03-3_di4ekp.jpg" },
+  ];
+
+  return (
+    <section id="categories" className="py-24 bg-[#FAFAFA]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+          <FadeIn>
+            <h2 className="text-3xl md:text-4xl font-bold text-stone-900 mb-4">Catálogo de Produtos</h2>
+            <p className="text-stone-600 max-w-lg text-lg">
+              Descubra a nossa gama completa de soluções estéticas para pavimentos e paredes. Qualidade profissional à sua medida.
+            </p>
+          </FadeIn>
+          <FadeIn delay={200}>
+            <Button variant="outlineDark" className="hidden md:flex">
+              Ver Todos os Produtos
+            </Button>
+          </FadeIn>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          {categories.map((cat, idx) => (
+            <FadeIn key={idx} delay={idx * 50}>
+              <div className="group relative aspect-square overflow-hidden rounded-sm cursor-pointer bg-stone-200 shadow-sm hover:shadow-md transition-shadow">
+                <img 
+                  src={cat.img} 
+                  alt={cat.title} 
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/30 to-transparent transition-opacity duration-300" />
+                <div className="absolute bottom-0 left-0 p-4 md:p-6 w-full flex items-end justify-between">
+                  <h3 className="text-base md:text-lg font-bold text-white leading-tight pr-4">{cat.title}</h3>
+                  <div className="w-8 h-8 rounded-full bg-white/10 flex-shrink-0 flex items-center justify-center text-white backdrop-blur-sm group-hover:bg-[#D17A51] transition-colors">
+                    <ChevronRight size={16} />
+                  </div>
+                </div>
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+        <div className="mt-8 md:hidden">
+          <Button variant="outlineDark" className="w-full">
+            Ver Todos os Produtos
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const ShopByRoom = () => {
+  const rooms = [
+    { title: "Sala de Estar", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80" },
+    { title: "Casa de Banho", img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=400&q=80" },
+    { title: "Cozinha", img: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=400&q=80" },
+    { title: "Quarto", img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=400&q=80" },
+    { title: "Comercial / Escritório", img: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80" },
+  ];
+
+  return (
+    <section id="espacos" className="py-20 bg-white border-y border-stone-200">
+      <div className="max-w-7xl mx-auto px-6">
+        <FadeIn className="text-center mb-10">
+          <h2 className="text-2xl md:text-3xl font-bold text-stone-900 mb-2">Escolha por Divisão</h2>
+          <p className="text-stone-500">Inspire-se e encontre os materiais ideais para o seu próximo projeto.</p>
+        </FadeIn>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {rooms.map((room, idx) => (
+            <FadeIn key={idx} delay={idx * 100}>
+              <div className="group cursor-pointer">
+                <div className="aspect-[3/4] overflow-hidden rounded-sm bg-stone-100 mb-3 relative">
+                  <img 
+                    src={room.img} 
+                    alt={room.title} 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                  />
+                  <div className="absolute inset-0 bg-stone-900/10 group-hover:bg-transparent transition-colors" />
+                </div>
+                <h4 className="font-bold text-stone-900 text-center text-sm md:text-base group-hover:text-[#D17A51] transition-colors">{room.title}</h4>
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const BeforeAfterSlider = () => {
+  const containerRef = useRef(null);
+  const clipRef = useRef(null);
+  const handleRef = useRef(null);
+
+  const handleDrag = (clientX) => {
+    if (!containerRef.current || !clipRef.current || !handleRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    const percent = (x / rect.width) * 100;
+    
+    clipRef.current.style.clipPath = `polygon(0 0, ${percent}% 0, ${percent}% 100%, 0 100%)`;
+    handleRef.current.style.left = `${percent}%`;
+  };
+
+  const onMouseMove = (e) => handleDrag(e.clientX);
+  const onTouchMove = (e) => handleDrag(e.touches[0].clientX);
+
+  const imgBefore = "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778178719/Moving_together_bp7qkc.jpg";
+  const imgAfter = "https://res.cloudinary.com/dnxoz9alm/image/upload/v1778178720/ChatGPT_Image_7_05_2026_21_31_42_yix2mg.png";
+
+  return (
+    <section id="transformation" className="py-24 bg-stone-900 text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+        
+        <FadeIn>
+          <span className="text-[#D17A51] font-semibold tracking-wider uppercase text-sm mb-4 block">A Diferença ISODECO</span>
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Grande impacto visual. <br/><span className="text-stone-400 font-light">Sem uma obra complexa.</span></h2>
+          <p className="text-stone-300 text-lg mb-8 leading-relaxed">
+            Renove espaços sem o transtorno do pó e entulho. Os nossos painéis de parede, efeito mármore e pavimentos aplicam-se facilmente sobre as superfícies existentes, perfeitos para renovar uma parede de TV, atualizar uma casa de banho ou modernizar uma sala em horas.
+          </p>
+          
+          <ul className="space-y-4 mb-10">
+            {['Aplicação direta sobre tijoleira ou estuque', 'Instalação rápida com sistema click ou cola especializada', 'Acabamento profissional, resistente e duradouro'].map((item, i) => (
+              <li key={i} className="flex items-center gap-3 text-stone-200">
+                <CheckCircle2 size={20} className="text-[#D17A51] flex-shrink-0" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </FadeIn>
+
+        <FadeIn direction="left" className="relative h-[400px] md:h-[600px] w-full rounded-sm overflow-hidden select-none cursor-ew-resize group border border-stone-800 bg-stone-800">
+          <div 
+            ref={containerRef}
+            className="absolute inset-0 w-full h-full touch-pan-y"
+            onMouseMove={onMouseMove}
+            onTouchMove={onTouchMove}
+          >
+            {/* Imagem Antes */}
+            <img src={imgBefore} alt="Antes da renovação" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+            <div className="absolute top-4 right-4 bg-stone-900/80 backdrop-blur-sm px-3 py-1 rounded-sm text-xs font-bold tracking-wider text-white border border-stone-700">ANTES</div>
+            
+            {/* Imagem Depois */}
+            <div 
+              ref={clipRef}
+              className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
+              style={{ clipPath: `polygon(0 0, 50% 0, 50% 100%, 0 100%)`, willChange: 'clip-path' }}
+            >
+              <img src={imgAfter} alt="Depois da renovação" className="absolute inset-0 w-full h-full object-cover" />
+              <div className="absolute top-4 left-4 bg-white px-3 py-1 rounded-sm text-xs font-bold tracking-wider text-stone-900 shadow-lg">DEPOIS</div>
+            </div>
+
+            {/* Slider de Arrastar */}
+            <div 
+              ref={handleRef}
+              className="absolute top-0 bottom-0 w-1 bg-white flex items-center justify-center shadow-[0_0_15px_rgba(0,0,0,0.5)] pointer-events-none"
+              style={{ left: `50%`, transform: 'translateX(-50%)', willChange: 'left' }}
+            >
+              <div className="w-8 h-8 md:w-10 md:h-10 bg-[#D17A51] rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform text-white border-2 border-white">
+                <ChevronRight size={18} />
+              </div>
+            </div>
+          </div>
+        </FadeIn>
+
+      </div>
+    </section>
+  );
+};
+
+const B2BPlatform = () => {
+  return (
+    <section id="professionals" className="py-24 bg-[#FAFAFA] border-b border-stone-200">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <FadeIn>
+            <h2 className="text-3xl md:text-4xl font-bold text-stone-900 mb-4">Uma plataforma. Experiências adaptadas.</h2>
+            <p className="text-stone-600 text-lg">
+              Na ISODECO, compre o seu material diretamente para casa ou utilize o nosso portal se for um profissional do setor da construção, decoração ou revenda.
+            </p>
+          </FadeIn>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Cartão B2C */}
+          <FadeIn>
+            <div className="bg-white border border-stone-200 p-8 md:p-10 rounded-sm h-full flex flex-col shadow-sm">
+              <Users size={32} className="text-stone-900 mb-6" />
+              <h3 className="text-2xl font-bold text-stone-900 mb-4">Para Particulares</h3>
+              <p className="text-stone-600 mb-8 flex-grow">
+                Encontre o material certo para renovar a sua casa sem complicações. Inspire-se, faça contas e encomende com entrega à porta.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {['Explorar catálogo e inspiração', 'Encomendar amostras', 'Comprar online com entrega nacional', 'Pedir orçamentos à medida'].map((item, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm font-medium text-stone-700">
+                    <CheckCircle2 size={16} className="text-[#D17A51] flex-shrink-0" /> 
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button variant="outlineDark" className="w-full">Explorar Loja Online</Button>
+            </div>
+          </FadeIn>
+
+          {/* Cartão B2B */}
+          <FadeIn delay={200}>
+            <div className="bg-stone-900 border border-stone-800 p-8 md:p-10 rounded-sm h-full flex flex-col shadow-md">
+              <Building size={32} className="text-stone-200 mb-6" />
+              <h3 className="text-2xl font-bold text-white mb-4">Para Profissionais & Revenda</h3>
+              <p className="text-stone-400 mb-8 flex-grow">
+                Dedicado a arquitetos, empreiteiros e revendedores. Aceda a vantagens exclusivas e suporte técnico num portal desenhado para o seu negócio.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {['Acesso a tabelas de preços B2B e descontos', 'Documentação técnica (Fichas e Manuais)', 'Encomendas em grande volume com facilidade', 'Apoio especializado de gestor de conta'].map((item, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm font-medium text-stone-300">
+                    <CheckCircle2 size={16} className="text-[#D17A51] flex-shrink-0" /> 
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button variant="primary" className="w-full">Criar Conta Profissional</Button>
+            </div>
+          </FadeIn>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const ProductPreviewArea = () => {
+  return (
+    <section className="py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-6">
+        <FadeIn className="mb-10 text-center">
+          <h2 className="text-3xl font-bold text-stone-900 mb-2">Compre com Confiança</h2>
+          <p className="text-stone-500">Experiência de e-commerce otimizada e transparente.</p>
+        </FadeIn>
+        
+        <div className="bg-white border border-stone-200 rounded-sm shadow-sm overflow-hidden flex flex-col lg:flex-row">
+          
+          <div className="lg:w-1/2 p-6 md:p-10 bg-[#FAFAFA] flex flex-col justify-center items-center border-r border-stone-200">
+            <img 
+              src="https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=600&q=80" 
+              alt="Detalhe do Produto" 
+              className="w-full max-w-sm rounded-sm shadow-md mb-6"
+            />
+            <div className="flex gap-4">
+               {[1, 2, 3].map(i => (
+                 <div key={i} className={`w-14 h-14 md:w-16 md:h-16 bg-white border ${i===1 ? 'border-[#D17A51]' : 'border-stone-200'} rounded-sm opacity-${i===1 ? '100' : '60'} cursor-pointer hover:border-[#D17A51] transition-colors`} />
+               ))}
+            </div>
+          </div>
+
+          <div className="lg:w-1/2 p-6 md:p-10 flex flex-col justify-center">
+            <div className="flex justify-between items-start mb-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-stone-500">Painéis Ripados Acústicos</div>
+              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wider flex items-center gap-1">
+                <CheckCircle2 size={12} /> Em Stock
+              </span>
+            </div>
+            
+            <h3 className="text-3xl font-bold text-stone-900 mb-2">Painel Ripado Carvalho Natural</h3>
+            <div className="flex items-baseline gap-3 mb-4">
+              <p className="text-3xl font-bold text-stone-900">€34.90 <span className="text-base font-normal text-stone-500">/ unidade</span></p>
+            </div>
+            
+            <div className="bg-blue-50 border border-blue-100 p-3 rounded-sm mb-6 flex items-start gap-3">
+               <Building size={18} className="text-blue-700 mt-0.5 flex-shrink-0" />
+               <p className="text-sm text-blue-900 font-medium">Tem conta profissional? <a href="#" className="underline font-bold hover:text-blue-700">Entre aqui</a> para ver as suas condições exclusivas B2B.</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="border border-stone-200 p-3 rounded-sm bg-white">
+                <div className="flex items-center gap-2 text-stone-500 mb-1"><Ruler size={14}/> <span className="text-xs uppercase">Dimensões</span></div>
+                <div className="font-semibold text-stone-900 text-sm md:text-base">2400 x 600 x 21 mm</div>
+              </div>
+              <div className="border border-stone-200 p-3 rounded-sm bg-white">
+                <div className="flex items-center gap-2 text-stone-500 mb-1"><Package size={14}/> <span className="text-xs uppercase">Cobertura</span></div>
+                <div className="font-semibold text-stone-900 text-sm md:text-base">1.44 m² / painel</div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-sm text-stone-600 mb-6 font-medium">
+              <Truck size={16} className="text-stone-400" /> Envio rápido (24/48h) ou levantamento em armazém.
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+               <div className="sm:w-1/4">
+                 <div className="border border-stone-300 rounded-sm px-4 py-3 md:py-4 flex justify-between items-center bg-white h-full">
+                   <button className="text-stone-400 hover:text-stone-900 transition-colors">-</button>
+                   <span className="font-bold text-stone-900">1</span>
+                   <button className="text-stone-400 hover:text-stone-900 transition-colors">+</button>
+                 </div>
+               </div>
+               <div className="sm:w-3/4 flex gap-2">
+                  <Button variant="primaryDark" className="flex-1 py-4 flex items-center justify-center">
+                    <ShoppingCart size={18} className="mr-2" /> Comprar
+                  </Button>
+               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 border-t border-stone-200 pt-6">
+              <button className="flex items-center justify-center gap-2 text-sm font-bold text-[#D17A51] hover:text-[#b8643f] transition-colors p-2 border border-[#D17A51]/30 bg-[#D17A51]/5 rounded-sm">
+                Pedir Amostra
+              </button>
+              <button className="flex items-center justify-center gap-2 text-sm font-medium text-stone-600 hover:text-stone-900 p-2 transition-colors">
+                <Calculator size={16} /> Calculadora de Material
+              </button>
+              <button className="flex items-center justify-center gap-2 text-sm font-medium text-stone-600 hover:text-stone-900 p-2 transition-colors">
+                <FileText size={16} /> Ficha Técnica
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const AIFeature = () => {
+  return (
+    <section className="py-24 bg-stone-100 border-y border-stone-200 overflow-hidden relative">
+      <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+        
+        <FadeIn>
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-stone-200 rounded-sm text-xs font-bold tracking-widest uppercase text-stone-600 mb-6 shadow-sm">
+            <Camera size={14} className="text-[#D17A51]" /> Ferramenta Prática
+          </div>
+          <h2 className="text-3xl md:text-4xl font-bold text-stone-900 mb-6">Veja o material no seu espaço.</h2>
+          <p className="text-stone-600 text-lg mb-8 leading-relaxed">
+            Uma ferramenta de venda inteligente para o ajudar a decidir. Faça upload de uma fotografia da sua divisão, aplique os nossos revestimentos ou pavimentos e veja como fica antes de comprar.
+          </p>
+
+          <div className="space-y-6">
+             {[
+               { title: "Faça upload da foto", desc: "Tire uma fotografia ao seu quarto, sala ou casa de banho." },
+               { title: "Adicione as medidas", desc: "Insira a largura e altura aproximada da parede/chão." },
+               { title: "Pré-visualize e orçamente", desc: "Veja o material aplicado e obtenha a estimativa de quantidade necessária." }
+             ].map((step, idx) => (
+               <div key={idx} className="flex gap-4 items-start">
+                 <div className="w-8 h-8 rounded-full bg-white border border-stone-300 flex items-center justify-center font-bold text-stone-900 shadow-sm flex-shrink-0">
+                   {idx + 1}
+                 </div>
+                 <div>
+                   <h4 className="font-bold text-stone-900 mb-1">{step.title}</h4>
+                   <p className="text-stone-600 text-sm">{step.desc}</p>
+                 </div>
+               </div>
+             ))}
+          </div>
+          <div className="mt-8">
+            <Button variant="primaryDark">Experimentar Agora</Button>
+          </div>
+        </FadeIn>
+
+        {/* Interface Mockup */}
+        <FadeIn direction="left" className="relative flex justify-center">
+          <div className="relative w-[300px] h-[600px] bg-stone-900 rounded-[2rem] border-[8px] border-stone-800 shadow-2xl overflow-hidden flex flex-col">
+            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80" className="w-full h-[50%] object-cover pointer-events-none" />
+            <div className="absolute top-[50%] w-full h-1 bg-[#D17A51] shadow-[0_0_15px_rgba(209,122,81,0.8)] z-20" />
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" className="w-full h-[50%] object-cover pointer-events-none" />
+            
+            <div className="absolute bottom-0 w-full bg-white p-4 rounded-t-xl z-10 shadow-[0_-10px_20px_rgba(0,0,0,0.1)]">
+              <div className="text-xs font-bold text-stone-500 mb-1 uppercase tracking-wider">Preview</div>
+              <div className="font-bold text-stone-900 mb-3 text-lg">Ripado Carvalho Natural</div>
+              <div className="flex justify-between items-center bg-stone-50 p-3 rounded-sm border border-stone-200">
+                <div>
+                   <div className="text-xs text-stone-500 font-medium">Estimativa: <span className="font-bold text-stone-900">8.5 m²</span></div>
+                   <div className="text-[10px] text-stone-400">Aprox. 14 painéis</div>
+                </div>
+                <button className="bg-stone-900 text-white text-xs px-4 py-2 font-bold rounded-sm uppercase tracking-wider hover:bg-stone-800 transition-colors">Adicionar</button>
+              </div>
+            </div>
+          </div>
+        </FadeIn>
+
+      </div>
+    </section>
+  );
+};
+
+const TrustSection = () => {
+  return (
+    <section className="py-16 bg-white border-b border-stone-200">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        {[
+          { icon: ShieldCheck, title: "Especialistas em Revestimentos", desc: "Know-how técnico em pavimentos e paredes." },
+          { icon: Wrench, title: "Apoio na Escolha", desc: "Aconselhamento para encontrar o material ideal." },
+          { icon: Users, title: "Soluções DIY & Pro", desc: "Materiais fáceis de aplicar ou para instaladores." },
+          { icon: Package, title: "Compra Online Segura", desc: "Pagamentos seguros e entregas de confiança." }
+        ].map((item, idx) => (
+          <div key={idx} className="text-center flex flex-col items-center">
+            <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center text-stone-800 mb-4 border border-stone-200">
+              <item.icon size={28} strokeWidth={1.5} />
+            </div>
+            <h4 className="font-bold text-stone-900 mb-2 text-sm md:text-base">{item.title}</h4>
+            <p className="text-xs md:text-sm text-stone-500 max-w-[200px] leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const InspirationGallery = () => {
+  const images = [
+    { url: "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=600&q=80", label: "Parede TV c/ Efeito Pedra" },
+    { url: "https://images.unsplash.com/photo-1598928302061-0027f31cfaec?auto=format&fit=crop&w=600&q=80", label: "Painel Ripado Carvalho" },
+    { url: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80", label: "Casa de Banho Renovada" },
+    { url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80", label: "Pavimento SPC Sala" }
+  ];
+
+  return (
+    <section className="py-24 bg-[#FAFAFA]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-stone-900 mb-4">Projetos & Inspiração</h2>
+          <p className="text-stone-600">Espaços reais transformados com produtos ISODECO. Siga-nos no Instagram <a href="#" className="font-bold text-stone-900 hover:text-[#D17A51] transition-colors">@isodeco.pt</a></p>
+        </div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {images.map((img, idx) => (
+            <div key={idx} className="aspect-square bg-stone-200 overflow-hidden group cursor-pointer relative rounded-sm shadow-sm">
+              <img src={img.url} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+              <div className="absolute inset-0 bg-stone-900/20 group-hover:bg-stone-900/60 transition-colors duration-300 flex items-center justify-center p-4">
+                <span className="text-white text-center text-sm font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-4 group-hover:translate-y-0 transform">
+                  {img.label}
+                  <span className="block mt-2 text-[10px] font-normal underline underline-offset-4">Ver Produto</span>
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const CTASection = () => {
+  return (
+    <section className="py-32 bg-stone-900 text-center relative overflow-hidden">
+      <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2850&q=80')] opacity-10 object-cover pointer-events-none mix-blend-luminosity" />
+      <div className="absolute inset-0 bg-stone-900/50 pointer-events-none" />
+      <div className="relative z-10 max-w-3xl mx-auto px-6">
+        <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Pronto para renovar o seu espaço?</h2>
+        <p className="text-lg md:text-xl text-stone-300 mb-12">
+          Explore os nossos materiais online ou crie a sua conta profissional para aceder a condições de revenda exclusivas.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button variant="primary" className="py-4 px-8 text-[#D17A51] font-bold hover:bg-stone-100">Explorar Produtos</Button>
+          <Button variant="outline" className="py-4 px-8">Criar Conta Profissional</Button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Footer = () => {
+  return (
+    <footer className="bg-white border-t border-stone-200 pt-20 pb-10 text-sm text-stone-600">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+        <div>
+          <div className="flex items-center gap-2 mb-6">
+            <div className="w-6 h-6 bg-stone-900 rounded-sm flex items-center justify-center">
+              <div className="w-3 h-3 bg-white rounded-sm" />
+            </div>
+            <span className="text-xl font-bold tracking-widest uppercase text-stone-900">ISODECO</span>
+          </div>
+          <p className="mb-4 leading-relaxed">
+            Revestimentos e pavimentos práticos para a transformação real de interiores. Soluções completas para particulares e profissionais.
+          </p>
+          <p className="font-bold text-stone-900">Portugal</p>
+        </div>
+
+        <div>
+          <h4 className="font-bold text-stone-900 uppercase tracking-widest mb-6">Produtos</h4>
+          <ul className="space-y-3">
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Painéis Ripados</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Revestimentos de Parede</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Pavimento SPC / Laminado</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Azulejos Autocolantes</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Acessórios de Instalação</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-bold text-stone-900 uppercase tracking-widest mb-6">Plataforma</h4>
+          <ul className="space-y-3">
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Área Profissional B2B</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Seja Revendedor</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Simulador de Ambientes</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Catálogos e Fichas Técnicas</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-bold text-stone-900 uppercase tracking-widest mb-6">Apoio ao Cliente</h4>
+          <ul className="space-y-3">
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Contactos e Morada</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Envios e Devoluções</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Perguntas Frequentes (FAQ)</a></li>
+            <li><a href="#" className="hover:text-stone-900 transition-colors">Termos e Condições</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 border-t border-stone-200 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <p>© {new Date().getFullYear()} ISODECO Portugal. Todos os direitos reservados.</p>
+        <div className="flex gap-6">
+           <a href="#" className="hover:text-stone-900 transition-colors font-medium">Instagram</a>
+           <a href="#" className="hover:text-stone-900 transition-colors font-medium">Facebook</a>
+           <a href="#" className="hover:text-stone-900 transition-colors font-medium">LinkedIn</a>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// --- Main App Component ---
+export default function App() {
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{__html: `
+        html { scroll-behavior: smooth; }
+        body { 
+          font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+          -webkit-font-smoothing: antialiased;
+          background-color: #FAFAFA;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+      `}} />
+      <div className="min-h-screen text-stone-900 selection:bg-[#D17A51]/20 selection:text-stone-900">
+        <Navbar />
+        <main>
+          <Hero />
+          <Categories />
+          <ShopByRoom />
+          <BeforeAfterSlider />
+          <B2BPlatform />
+          <ProductPreviewArea />
+          <AIFeature />
+          <TrustSection />
+          <InspirationGallery />
+          <CTASection />
+        </main>
+        <Footer />
+      </div>
+    </>
+  );
+}
